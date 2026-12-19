@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kantong">
+  <meta name="theme-color" content="#F3EFE8">
+  <title>Kantong — Ceklist Bawaan Manggung</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #F3EFE8;
+      --surface: #FCFBF8;
+      --surface-2: #FFFFFF;
+      --surface-subtle: #EAE4D9;
+      --surface-hover: #F2EDE4;
+      --line: #E2DBD0;
+      --line-strong: #CEC5B5;
+      --ink: #26231E;
+      --ink-2: #5C554B;
+      --ink-3: #756C60;
+      --accent: #566B58;
+      --accent-hover: #465848;
+      --accent-soft: #E4EBE3;
+      --accent-ink: #FAFBF9;
+      --danger: #9B4A40;
+      --danger-soft: #F3E4E1;
+      --header-bg: rgba(243, 239, 232, 0.86);
+      --overlay: rgba(31, 28, 24, 0.34);
+      --shadow-card: 0 1px 2px rgba(38, 35, 31, 0.035), 0 6px 20px rgba(38, 35, 31, 0.03);
+      --shadow-sheet: 0 -8px 36px rgba(31, 28, 24, 0.12);
+      --radius-card: 18px;
+      --radius-md: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #171614;
+      --surface: #211F1C;
+      --surface-2: #2A2723;
+      --surface-subtle: #2D2A25;
+      --surface-hover: #292622;
+      --line: #34302A;
+      --line-strong: #474139;
+      --ink: #EDE8DF;
+      --ink-2: #B8AFA2;
+      --ink-3: #92897C;
+      --accent: #8EA790;
+      --accent-hover: #A2B9A4;
+      --accent-soft: rgba(142, 167, 144, 0.16);
+      --accent-ink: #141714;
+      --danger: #DA8276;
+      --danger-soft: rgba(218, 130, 118, 0.15);
+      --header-bg: rgba(23, 22, 20, 0.86);
+      --overlay: rgba(0, 0, 0, 0.56);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.18);
+      --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body.sheet-open {
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header-bg);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      backdrop-filter: blur(18px) saturate(1.2);
+      border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .list-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      padding: 6px 10px 6px 12px;
+      margin-left: -4px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .list-switcher:hover,
+    .list-switcher:active {
+      background: var(--surface-subtle);
+    }
+
+    .list-switcher-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .list-switcher svg {
+      flex-shrink: 0;
+      color: var(--ink-3);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-2);
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .btn-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--surface-hover);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .btn-reset:active {
+      transform: scale(0.96);
+    }
+
+    .btn-reset.is-empty {
+      opacity: 0.52;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px max(16px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+
+    .storage-warn {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .storage-warn.show {
+      display: block;
+    }
+
+    /* Hero Summary (Quiet & Minimal) */
+    .hero {
+      margin-bottom: 22px;
+      padding: 0 2px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .hero-edit-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      opacity: 0.65;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+    .hero-edit-btn:hover,
+    .hero-edit-btn:active {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 650;
+      letter-spacing: -0.028em;
+      line-height: 1.18;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .hero-counter {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .hero-counter.all-done {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .hero-desc {
+      margin: 5px 0 0;
+      font-size: 14.5px;
+      color: var(--ink-3);
+      line-height: 1.45;
+      max-width: 620px;
+      word-break: break-word;
+    }
+
+    .progress-track {
+      margin-top: 14px;
+      height: 4px;
+      width: 100%;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.28s cubic-bezier(0.25, 0.9, 0.35, 1);
+    }
+
+    .sub-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 22px;
+    }
+
+    .hero-note {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hero-note.done {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .text-link-btn {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+      padding: 4px 6px;
+      margin-right: -6px;
+      border-radius: 8px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-link-btn:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    /* Pocket Grid */
+    .pockets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 720px) {
+      .container {
+        padding-top: 28px;
+      }
+      .hero-title {
+        font-size: 31px;
+      }
+      .pockets-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    /* Pocket Card */
+    .pocket {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.22s ease;
+    }
+
+    .pocket.is-complete {
+      border-color: var(--accent);
+    }
+
+    .pocket-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 15px 10px 12px 12px;
+    }
+
+    .pocket.is-collapsed .pocket-head {
+      padding-bottom: 15px;
+    }
+
+    .pocket-toggle {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      padding: 2px 4px;
+      border-radius: 10px;
+    }
+
+    .pocket-chevron {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: var(--ink-3);
+      transition: transform 0.22s ease;
+    }
+
+    .pocket.is-collapsed .pocket-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .pocket-heading {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pocket-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.012em;
+      color: var(--ink);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .pocket-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .pocket-meta {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      margin-top: -1px;
+    }
+
+    .pocket-count {
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pocket.is-complete .pocket-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pocket-menu-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pocket-menu-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .pocket-body {
+      border-top: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+
+    .pocket.is-collapsed .pocket-body {
+      display: none;
+    }
+
+    /* Item Rows */
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 4px 0 0;
+    }
+
+    .item-empty {
+      padding: 14px 18px 10px;
+      font-size: 13.5px;
+      color: var(--ink-3);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 2px 8px 2px 10px;
+      position: relative;
+    }
+
+    .item-row + .item-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 52px;
+      right: 16px;
+      height: 1px;
+      background: var(--line);
+      opacity: 0.85;
+    }
+
+    .item-check-hit {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 6px 12px 6px;
+      text-align: left;
+      border-radius: 10px;
+      transition: background-color 0.12s ease;
+    }
+
+    .item-check-hit:active {
+      background: var(--surface-hover);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      border-radius: 7px;
+      border: 1.7px solid var(--line-strong);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-ink);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .check-box svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    .item-row.is-checked .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .item-row.is-checked .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .item-name {
+      font-size: 15.5px;
+      color: var(--ink);
+      line-height: 1.35;
+      word-break: break-word;
+      transition: color 0.18s ease;
+    }
+
+    .item-row.is-checked .item-name {
+      color: var(--ink-3);
+      text-decoration: line-through;
+      text-decoration-color: var(--line-strong);
+    }
+
+    .item-qty {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-2);
+      background: var(--surface-subtle);
+      padding: 1px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .item-row.is-checked .item-qty {
+      opacity: 0.6;
+    }
+
+    .item-note {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .item-row.is-checked .item-note {
+      opacity: 0.62;
+    }
+
+    .item-edit-btn {
+      width: 34px;
+      height: 34px;
+      margin-top: 7px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      opacity: 0.72;
+      transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .item-edit-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      opacity: 1;
+    }
+
+    /* Quick Add Row */
+    .quick-add {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 12px 0;
+      padding: 3px 5px 3px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .quick-add:focus-within {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .quick-add-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      color: var(--ink);
+    }
+
+    .quick-add-input::placeholder {
+      color: var(--ink-3);
+      opacity: 0.85;
+    }
+
+    .quick-add-input:focus {
+      outline: none;
+    }
+
+    .quick-add-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-subtle);
+      color: var(--ink-3);
+      flex-shrink: 0;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .quick-add-btn.ready {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .quick-add-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Add Pocket Button */
+    .add-pocket-wrap {
+      margin-top: 16px;
+    }
+
+    .add-pocket-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--line-strong);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .add-pocket-btn:hover {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .add-pocket-btn:active {
+      transform: scale(0.99);
+    }
+
+    @media (min-width: 720px) {
+      .add-pocket-btn {
+        max-width: 260px;
+      }
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 56px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-card);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      color: var(--ink-3);
+      max-width: 340px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Footer caption */
+    .app-footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-3);
+      opacity: 0.78;
+    }
+
+    /* Bottom Sheet / Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--overlay);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface-2);
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-sheet);
+      padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+      transform: translateY(24px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      margin: 0 auto 14px;
+    }
+
+    @media (min-width: 640px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .sheet {
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        padding: 20px 22px 22px;
+        transform: translateY(10px) scale(0.985);
+      }
+      .sheet-backdrop.open .sheet {
+        transform: translateY(0) scale(1);
+      }
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-text {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .input,
+    .textarea,
+    .select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      padding: 11px 13px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input:focus,
+    .textarea:focus,
+    .select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .qty-btn:active {
+      background: var(--surface-subtle);
+    }
+
+    .qty-value {
+      width: 54px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 0;
+    }
+
+    .qty-value:focus {
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      flex: 1;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger-ghost {
+      width: 100%;
+      margin-top: 10px;
+      min-height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 14.5px;
+      font-weight: 550;
+    }
+
+    /* Action Menu List inside Sheet */
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .action-item {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-size: 15px;
+      color: var(--ink);
+      transition: background-color 0.14s ease;
+    }
+
+    .action-item:hover,
+    .action-item:active {
+      background: var(--surface-subtle);
+    }
+
+    .action-item.danger {
+      color: var(--danger);
+    }
+
+    .action-item.danger:hover,
+    .action-item.danger:active {
+      background: var(--danger-soft);
+    }
+
+    .action-item svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+    }
+
+    .action-item[disabled] {
+      opacity: 0.36;
+      pointer-events: none;
+    }
+
+    .sheet-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
+
+    .sheet-section-label {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    /* Checklist Switcher Items */
+    .cl-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 13px;
+      transition: background-color 0.14s ease;
+    }
+
+    .cl-item.active {
+      background: var(--accent-soft);
+    }
+
+    .cl-select {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .cl-select-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cl-select-meta {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cl-item.active .cl-select-title {
+      color: var(--accent);
+    }
+
+    .cl-more {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+
+    .cl-more:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .backup-btn {
+      min-height: 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .backup-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      z-index: 80;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 14px 11px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 32px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-msg {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-undo {
+      color: var(--accent-soft);
+      font-weight: 650;
+      font-size: 13.5px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .toast-undo {
+      color: #3B523D;
+    }
+
+    /* Subtle helper for screen readers */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="list-switcher" id="btnSwitchList" aria-label="Ganti daftar bawaan">
+        <span class="list-switcher-text" id="switcherLabel">Manggung</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btnTheme" aria-label="Ganti mode terang atau gelap" title="Mode backstage / terang">
+          <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="btn-reset" id="btnResetAll" aria-label="Reset semua centang">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <div class="storage-warn" id="storageWarn" role="status">
+      Penyimpanan browser dibatasi (misalnya mode privat). Perubahan tetap berjalan selama tab ini terbuka, gunakan Ekspor Backup di menu daftar untuk menyimpan.
+    </div>
+    <div id="content"></div>
+    <p class="app-footer">Kantong &middot; Tersimpan otomatis di perangkat</p>
+  </main>
+
+  <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only" aria-label="Pilih file backup JSON">
+
+  <!-- Unified Sheet / Modal -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="sheet" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="sheetTitle"></h2>
+        <button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" hidden>Urungkan</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'kantong_bawaan_v1';
+      var THEME_KEY = 'kantong_theme_v1';
+
+      var ICONS = {
+        chevron: '<svg class="pocket-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+        dots: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+        edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+        arrowUp: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+        arrowDown: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
+        reset: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+        copy: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        trash: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+        download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+        upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+      };
+
+      var els = {
+        switcherBtn: document.getElementById('btnSwitchList'),
+        switcherLabel: document.getElementById('switcherLabel'),
+        themeBtn: document.getElementById('btnTheme'),
+        themeIcon: document.getElementById('themeIcon'),
+        resetAllBtn: document.getElementById('btnResetAll'),
+        storageWarn: document.getElementById('storageWarn'),
+        content: document.getElementById('content'),
+        importInput: document.getElementById('importFileInput'),
+        backdrop: document.getElementById('sheetBackdrop'),
+        sheetPanel: document.getElementById('sheetPanel'),
+        sheetTitle: document.getElementById('sheetTitle'),
+        sheetBody: document.getElementById('sheetBody'),
+        sheetCloseBtn: document.getElementById('sheetCloseBtn'),
+        toast: document.getElementById('toast'),
+        toastMsg: document.getElementById('toastMsg'),
+        toastUndoBtn: document.getElementById('toastUndoBtn')
+      };
+
+      var state = null;
+      var storageAvailable = true;
+      var toastTimer = null;
+      var undoAction = null;
+      var activeSheetCleanup = null;
+
+      function uid(prefix) {
+        return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createDefaultState() {
+        return {
+          activeChecklistId: 'cl_manggung_awal',
+          checklists: [
+            {
+              id: 'cl_manggung_awal',
+              title: 'Manggung',
+              description: 'Bawaan utama panggung & soundcheck',
+              pockets: [
+                {
+                  id: 'pk_tas_gitar',
+                  title: 'Tas Gitar',
+                  description: 'Kantong depan gigbag, cek resleting',
+                  isCollapsed: false,
+                  items: [
+                    { id: 'it_gitar', name: 'Gitar', qty: 1, note: 'Cek tuning & senar cadangan', checked: false },
+                    { id: 'it_kabel', name: 'Kabel', qty: 2, note: '1 utama, 1 cadangan', checked: false }
+                  ]
+                },
+                {
+                  id: 'pk_pouch_audio',
+                  title: 'Pouch Audio',
+                  description: 'Tas kecil hitam resleting atas',
+                  isCollapsed: false,
+                  items: [
+                    { id: 'it_monitor', name: 'Monitor', qty: 1, note: '', checked: false },
+                    { id: 'it_earphone', name: 'Earphone', qty: 1, note: 'Pastikan eartips lengkap', checked: false }
+                  ]
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      function sanitizeQty(val) {
+        var n = parseInt(val, 10);
+        if (isNaN(n) || n < 1) return 1;
+        if (n > 999) return 999;
+        return n;
+      }
+
+      function sanitizeItem(it) {
+        if (!it || typeof it !== 'object') return null;
+        var name = String(it.name || '').trim();
+        if (!name) return null;
+        return {
+          id: typeof it.id === 'string' && it.id ? it.id : uid('it'),
+          name: name,
+          qty: sanitizeQty(it.qty),
+          note: typeof it.note === 'string' ? it.note.trim() : '',
+          checked: Boolean(it.checked)
+        };
+      }
+
+      function sanitizePocket(pk) {
+        if (!pk || typeof pk !== 'object') return null;
+        var title = String(pk.title || '').trim();
+        if (!title) return null;
+        var items = Array.isArray(pk.items) ? pk.items.map(sanitizeItem).filter(Boolean) : [];
+        return {
+          id: typeof pk.id === 'string' && pk.id ? pk.id : uid('pk'),
+          title: title,
+          description: typeof pk.description === 'string' ? pk.description.trim() : '',
+          isCollapsed: Boolean(pk.isCollapsed),
+          items: items
+        };
+      }
+
+      function sanitizeChecklist(cl) {
+        if (!cl || typeof cl !== 'object') return null;
+        var title = String(cl.title || '').trim();
+        if (!title) return null;
+        var pockets = Array.isArray(cl.pockets) ? cl.pockets.map(sanitizePocket).filter(Boolean) : [];
+        return {
+          id: typeof cl.id === 'string' && cl.id ? cl.id : uid('cl'),
+          title: title,
+          description: typeof cl.description === 'string' ? cl.description.trim() : '',
+          pockets: pockets
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.checklists)) return createDefaultState();
+          var checklists = parsed.checklists.map(sanitizeChecklist).filter(Boolean);
+          var activeId = typeof parsed.activeChecklistId === 'string' ? parsed.activeChecklistId : '';
+          if (checklists.length > 0 && !checklists.some(function (c) { return c.id === activeId; })) {
+            activeId = checklists[0].id;
+          }
+          if (checklists.length === 0) {
+            activeId = '';
+          }
+          return { activeChecklistId: activeId, checklists: checklists };
+        } catch (err) {
+          storageAvailable = false;
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          storageAvailable = true;
+          els.storageWarn.classList.remove('show');
+        } catch (err) {
+          storageAvailable = false;
+          els.storageWarn.classList.add('show');
+        }
+      }
+
+      function applyTheme(theme) {
+        var isDark = theme === 'dark';
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          els.themeIcon.innerHTML = ICONS.sun;
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          els.themeIcon.innerHTML = ICONS.moon;
+        }
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#171614' : '#F3EFE8');
+        var metaApple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (metaApple) metaApple.setAttribute('content', isDark ? 'black-translucent' : 'default');
+      }
+
+      function initTheme() {
+        var saved = 'light';
+        try {
+          saved = window.localStorage.getItem(THEME_KEY) || 'light';
+        } catch (err) {
+          saved = 'light';
+        }
+        applyTheme(saved);
+      }
+
+      function toggleTheme() {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try {
+          window.localStorage.setItem(THEME_KEY, next);
+        } catch (err) {
+          // ignore storage error
+        }
+      }
+
+      function getActiveChecklist() {
+        if (!state || !state.checklists.length) return null;
+        for (var i = 0; i < state.checklists.length; i++) {
+          if (state.checklists[i].id === state.activeChecklistId) return state.checklists[i];
+        }
+        state.activeChecklistId = state.checklists[0].id;
+        return state.checklists[0];
+      }
+
+      function getPocket(cl, pocketId) {
+        if (!cl) return null;
+        for (var i = 0; i < cl.pockets.length; i++) {
+          if (cl.pockets[i].id === pocketId) return cl.pockets[i];
+        }
+        return null;
+      }
+
+      function getChecklistCounts(cl) {
+        var total = 0;
+        var checked = 0;
+        if (cl) {
+          for (var i = 0; i < cl.pockets.length; i++) {
+            var items = cl.pockets[i].items;
+            total += items.length;
+            for (var j = 0; j < items.length; j++) {
+              if (items[j].checked) checked++;
+            }
+          }
+        }
+        return { total: total, checked: checked };
+      }
+
+      function getPocketCounts(pk) {
+        var total = pk.items.length;
+        var checked = 0;
+        for (var i = 0; i < total; i++) {
+          if (pk.items[i].checked) checked++;
+        }
+        return { total: total, checked: checked };
+      }
+
+      function showToast(message, onUndo) {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        els.toastMsg.textContent = message;
+        if (typeof onUndo === 'function') {
+          undoAction = onUndo;
+          els.toastUndoBtn.hidden = false;
+        } else {
+          undoAction = null;
+          els.toastUndoBtn.hidden = true;
+        }
+        els.toast.classList.add('show');
+        toastTimer = setTimeout(hideToast, typeof onUndo === 'function' ? 6000 : 2800);
+      }
+
+      function hideToast() {
+        els.toast.classList.remove('show');
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        undoAction = null;
+      }
+
+      function openSheet(title, bodyHtml, onMount) {
+        if (activeSheetCleanup) {
+          activeSheetCleanup();
+          activeSheetCleanup = null;
+        }
+        els.sheetTitle.textContent = title;
+        els.sheetBody.innerHTML = bodyHtml;
+        els.backdrop.classList.add('open');
+        els.backdrop.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('sheet-open');
+        els.sheetPanel.scrollTop = 0;
+        if (typeof onMount === 'function') {
+          activeSheetCleanup = onMount(els.sheetBody) || null;
+        }
+      }
+
+      function closeSheet() {
+        els.backdrop.classList.remove('open');
+        els.backdrop.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('sheet-open');
+        if (activeSheetCleanup) {
+          activeSheetCleanup();
+          activeSheetCleanup = null;
+        }
+      }
+
+      function updateProgressUI(cl) {
+        var counts = getChecklistCounts(cl);
+        var pct = counts.total > 0 ? Math.round((counts.checked / counts.total) * 100) : 0;
+        var allDone = counts.total > 0 && counts.checked === counts.total;
+
+        els.resetAllBtn.classList.toggle('is-empty', counts.checked === 0);
+
+        var counterEl = document.getElementById('heroCounter');
+        var fillEl = document.getElementById('progressFill');
+        var noteEl = document.getElementById('heroNote');
+
+        if (counterEl) {
+          counterEl.textContent = counts.checked + ' / ' + counts.total + ' barang';
+          counterEl.classList.toggle('all-done', allDone);
+        }
+        if (fillEl) {
+          fillEl.style.width = pct + '%';
+        }
+        if (noteEl) {
+          if (counts.total === 0) {
+            noteEl.textContent = 'Tambahkan barang ke tiap kantong';
+            noteEl.className = 'hero-note';
+          } else if (allDone) {
+            noteEl.textContent = 'Semua barang sudah siap dibawa';
+            noteEl.className = 'hero-note done';
+          } else {
+            var remaining = counts.total - counts.checked;
+            noteEl.textContent = remaining + ' barang lagi belum masuk';
+            noteEl.className = 'hero-note';
+          }
+        }
+      }
+
+      function findByDataPocket(parent, selector, pocketId) {
+        var nodes = parent.querySelectorAll(selector);
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodes[i].getAttribute('data-pocket-id') === pocketId) return nodes[i];
+        }
+        return null;
+      }
+
+      function updatePocketProgressUI(pocketId, pk) {
+        var card = findByDataPocket(document, '.pocket', pocketId);
+        if (!card) return;
+        var pc = getPocketCounts(pk);
+        var isComplete = pc.total > 0 && pc.checked === pc.total;
+        card.classList.toggle('is-complete', isComplete);
+        var countEl = card.querySelector('.pocket-count');
+        if (countEl) {
+          countEl.textContent = pc.checked + '/' + pc.total;
+        }
+      }
+
+      function renderItemRowHtml(pocketId, it) {
+        var checkedClass = it.checked ? ' is-checked' : '';
+        var qtyHtml = it.qty > 1 ? '<span class="item-qty">&times;' + it.qty + '</span>' : '';
+        var noteHtml = it.note ? '<div class="item-note">' + esc(it.note) + '</div>' : '';
+        return (
+          '<li class="item-row' + checkedClass + '" data-item-id="' + esc(it.id) + '" data-pocket-id="' + esc(pocketId) + '">' +
+            '<button type="button" class="item-check-hit" data-action="toggle-item" data-pocket-id="' + esc(pocketId) + '" data-item-id="' + esc(it.id) + '" aria-pressed="' + (it.checked ? 'true' : 'false') + '">' +
+              '<span class="check-box" aria-hidden="true">' + ICONS.check + '</span>' +
+              '<span class="item-content">' +
+                '<span class="item-line">' +
+                  '<span class="item-name">' + esc(it.name) + '</span>' +
+                  qtyHtml +
+                '</span>' +
+                noteHtml +
+              '</span>' +
+            '</button>' +
+            '<button type="button" class="item-edit-btn" data-action="edit-item" data-pocket-id="' + esc(pocketId) + '" data-item-id="' + esc(it.id) + '" aria-label="Edit ' + esc(it.name) + '">' +
+              ICONS.edit +
+            '</button>' +
+          '</li>'
+        );
+      }
+
+      function renderPocketHtml(pk) {
+        var pc = getPocketCounts(pk);
+        var completeClass = (pc.total > 0 && pc.checked === pc.total) ? ' is-complete' : '';
+        var collapsedClass = pk.isCollapsed ? ' is-collapsed' : '';
+        var descHtml = pk.description ? '<p class="pocket-desc">' + esc(pk.description) + '</p>' : '';
+        var itemsHtml = pk.items.length
+          ? pk.items.map(function (it) { return renderItemRowHtml(pk.id, it); }).join('')
+          : '<li class="item-empty">Belum ada barang di kantong ini.</li>';
+
+        return (
+          '<section class="pocket' + completeClass + collapsedClass + '" data-pocket-id="' + esc(pk.id) + '">' +
+            '<div class="pocket-head">' +
+              '<button type="button" class="pocket-toggle" data-action="toggle-pocket" data-pocket-id="' + esc(pk.id) + '" aria-expanded="' + (!pk.isCollapsed ? 'true' : 'false') + '">' +
+                ICONS.chevron +
+                '<div class="pocket-heading">' +
+                  '<h3 class="pocket-title">' + esc(pk.title) + '</h3>' +
+                  descHtml +
+                '</div>' +
+              '</button>' +
+              '<div class="pocket-meta">' +
+                '<span class="pocket-count">' + pc.checked + '/' + pc.total + '</span>' +
+                '<button type="button" class="pocket-menu-btn" data-action="pocket-menu" data-pocket-id="' + esc(pk.id) + '" aria-label="Menu kantong ' + esc(pk.title) + '">' +
+                  ICONS.dots +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pocket-body">' +
+              '<ul class="item-list">' + itemsHtml + '</ul>' +
+              '<form class="quick-add" data-pocket-id="' + esc(pk.id) + '" autocomplete="off">' +
+                '<input type="text" class="quick-add-input" data-role="quick-input" placeholder="+ Tambah barang..." enterkeyhint="done" aria-label="Tambah barang ke ' + esc(pk.title) + '">' +
+                '<button type="submit" class="quick-add-btn" data-role="quick-submit" aria-label="Simpan barang">' + ICONS.plus + '</button>' +
+              '</form>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function render(focusPocketId) {
+        var cl = getActiveChecklist();
+
+        if (!cl) {
+          els.switcherLabel.textContent = 'Daftar';
+          els.resetAllBtn.classList.add('is-empty');
+          els.content.innerHTML =
+            '<div class="empty-state">' +
+              '<h2>Belum ada daftar bawaan</h2>' +
+              '<p>Buat satu daftar untuk manggung atau acara, lalu bagi barang ke tiap kantong biar gampang dicek ulang.</p>' +
+              '<button type="button" class="btn btn-primary" data-action="new-checklist" style="max-width:240px;margin:0 auto;">Buat List Baru</button>' +
+            '</div>';
+          return;
+        }
+
+        els.switcherLabel.textContent = cl.title;
+        var counts = getChecklistCounts(cl);
+        var pct = counts.total > 0 ? Math.round((counts.checked / counts.total) * 100) : 0;
+        var allDone = counts.total > 0 && counts.checked === counts.total;
+        var anyExpanded = cl.pockets.some(function (p) { return !p.isCollapsed; });
+
+        var descHtml = cl.description ? '<p class="hero-desc">' + esc(cl.description) + '</p>' : '';
+        var noteText = counts.total === 0
+          ? 'Tambahkan barang ke tiap kantong'
+          : (allDone ? 'Semua barang sudah siap dibawa' : (counts.total - counts.checked) + ' barang lagi belum masuk');
+
+        var collapseBtnHtml = cl.pockets.length >= 2
+          ? '<button type="button" class="text-link-btn" data-action="toggle-all-pockets">' + (anyExpanded ? 'Lipat semua' : 'Buka semua') + '</button>'
+          : '<span></span>';
+
+        var pocketsHtml = cl.pockets.length
+          ? '<div class="pockets-grid">' + cl.pockets.map(renderPocketHtml).join('') + '</div>'
+          : '<div class="empty-state" style="padding:36px 20px;">' +
+              '<h2>Kantong masih kosong</h2>' +
+              '<p>Tambahkan kantong pertama, misalnya Tas Gitar, Pouch Audio, atau Kantong Depan.</p>' +
+              '<button type="button" class="btn btn-primary" data-action="new-pocket" style="max-width:220px;margin:0 auto;">Tambah Kantong</button>' +
+            '</div>';
+
+        var addBtnHtml = cl.pockets.length
+          ? '<div class="add-pocket-wrap">' +
+              '<button type="button" class="add-pocket-btn" data-action="new-pocket">' +
+                ICONS.plus + '<span>Tambah Kantong</span>' +
+              '</button>' +
+            '</div>'
+          : '';
+
+        els.content.innerHTML =
+          '<section class="hero">' +
+            '<div class="hero-top">' +
+              '<div class="hero-title-wrap"><h1 class="hero-title">' + esc(cl.title) + '</h1>' +
+              '<button type="button" class="hero-edit-btn" data-action="edit-current-checklist" aria-label="Edit nama dan catatan list">' + ICONS.edit + '</button></div>' +
+              '<span class="hero-counter' + (allDone ? ' all-done' : '') + '" id="heroCounter">' + counts.checked + ' / ' + counts.total + ' barang</span>' +
+            '</div>' +
+            descHtml +
+            '<div class="progress-track" aria-hidden="true">' +
+              '<div class="progress-fill" id="progressFill" style="width:' + pct + '%"></div>' +
+            '</div>' +
+            '<div class="sub-controls">' +
+              '<span class="hero-note' + (allDone ? ' done' : '') + '" id="heroNote">' + esc(noteText) + '</span>' +
+              collapseBtnHtml +
+            '</div>' +
+          '</section>' +
+          pocketsHtml +
+          addBtnHtml;
+
+        els.resetAllBtn.classList.toggle('is-empty', counts.checked === 0);
+
+        if (focusPocketId) {
+          var targetFormEl = findByDataPocket(els.content, '.quick-add', focusPocketId);
+          var targetForm = targetFormEl ? targetFormEl.querySelector('input') : null;
+          if (targetForm) {
+            targetForm.focus();
+          }
+        }
+      }
+
+      /* --- Sheet Flows --- */
+
+      function openChecklistSwitcher() {
+        var active = getActiveChecklist();
+        var listHtml = state.checklists.map(function (cl) {
+          var counts = getChecklistCounts(cl);
+          var isAct = active && cl.id === active.id;
+          return (
+            '<div class="cl-item' + (isAct ? ' active' : '') + '">' +
+              '<button type="button" class="cl-select" data-cl-select="' + esc(cl.id) + '">' +
+                '<div class="cl-select-title">' + esc(cl.title) + '</div>' +
+                '<div class="cl-select-meta">' + cl.pockets.length + ' kantong &middot; ' + counts.checked + '/' + counts.total + ' barang</div>' +
+              '</button>' +
+              '<button type="button" class="cl-more" data-cl-menu="' + esc(cl.id) + '" aria-label="Atur ' + esc(cl.title) + '">' +
+                ICONS.dots +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        var bodyHtml =
+          '<div style="display:flex;flex-direction:column;gap:4px;">' +
+            (listHtml || '<p class="sheet-text" style="margin-bottom:8px;">Belum ada daftar tersimpan.</p>') +
+          '</div>' +
+          '<button type="button" class="btn btn-primary" id="sheetNewChecklist" style="width:100%;margin-top:14px;">' +
+            ICONS.plus + '<span>List Baru</span>' +
+          '</button>' +
+          '<div class="sheet-divider"></div>' +
+          '<p class="sheet-section-label">Cadangan Data</p>' +
+          '<div class="backup-row">' +
+            '<button type="button" class="backup-btn" id="btnExportJson">' + ICONS.download + '<span>Ekspor JSON</span></button>' +
+            '<button type="button" class="backup-btn" id="btnImportJson">' + ICONS.upload + '<span>Impor JSON</span></button>' +
+          '</div>';
+
+        openSheet('Daftar Bawaan', bodyHtml, function (root) {
+          root.addEventListener('click', onClick);
+          function onClick(e) {
+            var sel = e.target.closest('[data-cl-select]');
+            if (sel) {
+              state.activeChecklistId = sel.getAttribute('data-cl-select');
+              saveState();
+              closeSheet();
+              render();
+              return;
+            }
+            var more = e.target.closest('[data-cl-menu]');
+            if (more) {
+              openChecklistMenu(more.getAttribute('data-cl-menu'));
+              return;
+            }
+            if (e.target.closest('#sheetNewChecklist')) {
+              openChecklistForm(null);
+              return;
+            }
+            if (e.target.closest('#btnExportJson')) {
+              exportBackup();
+              return;
+            }
+            if (e.target.closest('#btnImportJson')) {
+              els.importInput.value = '';
+              els.importInput.click();
+            }
+          }
+          return function () { root.removeEventListener('click', onClick); };
+        });
+      }
+
+      function openChecklistMenu(checklistId) {
+        var cl = state.checklists.find(function (c) { return c.id === checklistId; });
+        if (!cl) return;
+        var bodyHtml =
+          '<div class="action-list">' +
+            '<button type="button" class="action-item" data-m="edit">' + ICONS.edit + '<span>Edit nama &amp; deskripsi</span></button>' +
+            '<button type="button" class="action-item" data-m="dup">' + ICONS.copy + '<span>Duplikasi list ini</span></button>' +
+            '<button type="button" class="action-item danger" data-m="del">' + ICONS.trash + '<span>Hapus list</span></button>' +
+          '</div>' +
+          '<div class="btn-row"><button type="button" class="btn btn-secondary" data-m="back">Kembali</button></div>';
+
+        openSheet(cl.title, bodyHtml, function (root) {
+          function onClick(e) {
+            var btn = e.target.closest('[data-m]');
+            if (!btn) return;
+            var act = btn.getAttribute('data-m');
+            if (act === 'back') {
+              openChecklistSwitcher();
+            } else if (act === 'edit') {
+              openChecklistForm(cl.id);
+            } else if (act === 'dup') {
+              var copy = clone(cl);
+              copy.id = uid('cl');
+              copy.title = cl.title + ' (Salinan)';
+              copy.pockets.forEach(function (pk) {
+                pk.id = uid('pk');
+                pk.items.forEach(function (it) {
+                  it.id = uid('it');
+                  it.checked = false;
+                });
+              });
+              state.checklists.push(copy);
+              state.activeChecklistId = copy.id;
+              saveState();
+              closeSheet();
+              render();
+              showToast('List diduplikasi');
+            } else if (act === 'del') {
+              confirmDeleteChecklist(cl.id);
+            }
+          }
+          root.addEventListener('click', onClick);
+          return function () { root.removeEventListener('click', onClick); };
+        });
+      }
+
+      function confirmDeleteChecklist(checklistId) {
+        var cl = state.checklists.find(function (c) { return c.id === checklistId; });
+        if (!cl) return;
+        var bodyHtml =
+          '<p class="sheet-text">Hapus list <strong>' + esc(cl.title) + '</strong> beserta semua kantong dan barang di dalamnya?</p>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-secondary" id="cfCancel">Batal</button>' +
+            '<button type="button" class="btn btn-danger" id="cfDelete">Hapus</button>' +
+          '</div>';
+
+        openSheet('Hapus list?', bodyHtml, function (root) {
+          function onClick(e) {
+            if (e.target.closest('#cfCancel')) {
+              openChecklistSwitcher();
+              return;
+            }
+            if (e.target.closest('#cfDelete')) {
+              var idx = state.checklists.findIndex(function (c) { return c.id === checklistId; });
+              if (idx === -1) return;
+              var removed = state.checklists.splice(idx, 1)[0];
+              var prevActive = state.activeChecklistId;
+              if (state.activeChecklistId === checklistId) {
+                state.activeChecklistId = state.checklists.length ? state.checklists[0].id : '';
+              }
+              saveState();
+              closeSheet();
+              render();
+              showToast('List dihapus', function () {
+                state.checklists.splice(Math.min(idx, state.checklists.length), 0, removed);
+                state.activeChecklistId = prevActive || removed.id;
+                saveState();
+                render();
+                showToast('List dikembalikan');
+              });
+            }
+          }
+          root.addEventListener('click', onClick);
+          return function () { root.removeEventListener('click', onClick); };
+        });
+      }
+
+      function openChecklistForm(editId) {
+        var existing = editId ? state.checklists.find(function (c) { return c.id === editId; }) : null;
+        var bodyHtml =
+          '<form id="clForm" autocomplete="off">' +
+            '<div class="field">' +
+              '<label for="clTitleInput">Nama list / momen</label>' +
+              '<input id="clTitleInput" class="input" type="text" placeholder="Contoh: Manggung Cafe, Latihan" value="' + esc(existing ? existing.title : '') + '" required enterkeyhint="next">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="clDescInput">Catatan singkat (opsional)</label>' +
+              '<textarea id="clDescInput" class="textarea" placeholder="Misal: Set akustik untuk sesi sore">' + esc(existing ? existing.description : '') + '</textarea>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-secondary" id="clCancelBtn">Batal</button>' +
+              '<button type="submit" class="btn btn-primary">' + (existing ? 'Simpan' : 'Buat List') + '</button>' +
+            '</div>' +
+          '</form>';
+
+        openSheet(existing ? 'Edit List' : 'List Baru', bodyHtml, function (root) {
+          var form = root.querySelector('#clForm');
+          var titleInput = root.querySelector('#clTitleInput');
+          var descInput = root.querySelector('#clDescInput');
+          titleInput.focus();
+
+          function onCancel() {
+            if (existing) closeSheet();
+            else openChecklistSwitcher();
+          }
+          function onSubmit(e) {
+            e.preventDefault();
+            var t = titleInput.value.trim();
+            if (!t) {
+              titleInput.focus();
+              return;
+            }
+            var d = descInput.value.trim();
+            if (existing) {
+              existing.title = t;
+              existing.description = d;
+              saveState();
+              closeSheet();
+              render();
+              showToast('List diperbarui');
+            } else {
+              var created = { id: uid('cl'), title: t, description: d, pockets: [] };
+              state.checklists.push(created);
+              state.activeChecklistId = created.id;
+              saveState();
+              closeSheet();
+              render();
+              showToast('List "' + t + '" dibuat');
+            }
+          }
+          root.querySelector('#clCancelBtn').addEventListener('click', onCancel);
+          form.addEventListener('submit', onSubmit);
+          return function () {
+            form.removeEventListener('submit', onSubmit);
+          };
+        });
+      }
+
+      function openPocketForm(pocketId) {
+        var cl = getActiveChecklist();
+        if (!cl) return;
+        var existing = pocketId ? getPocket(cl, pocketId) : null;
+
+        var bodyHtml =
+          '<form id="pkForm" autocomplete="off">' +
+            '<div class="field">' +
+              '<label for="pkTitleInput">Nama kantong / kompartemen</label>' +
+              '<input id="pkTitleInput" class="input" type="text" placeholder="Contoh: Kantong Depan Gigbag, Pouch Audio" value="' + esc(existing ? existing.title : '') + '" required enterkeyhint="next">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="pkDescInput">Deskripsi kantong (opsional)</label>' +
+              '<textarea id="pkDescInput" class="textarea" placeholder="Contoh: Saku luar resleting kecil buat barang penting">' + esc(existing ? existing.description : '') + '</textarea>' +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-secondary" id="pkCancelBtn">Batal</button>' +
+              '<button type="submit" class="btn btn-primary">' + (existing ? 'Simpan' : 'Tambah Kantong') + '</button>' +
+            '</div>' +
+          '</form>';
+
+        openSheet(existing ? 'Edit Kantong' : 'Tambah Kantong', bodyHtml, function (root) {
+          var form = root.querySelector('#pkForm');
+          var titleInput = root.querySelector('#pkTitleInput');
+          var descInput = root.querySelector('#pkDescInput');
+          titleInput.focus();
+
+          root.querySelector('#pkCancelBtn').addEventListener('click', closeSheet);
+          function onSubmit(e) {
+            e.preventDefault();
+            var t = titleInput.value.trim();
+            if (!t) {
+              titleInput.focus();
+              return;
+            }
+            var d = descInput.value.trim();
+            if (existing) {
+              existing.title = t;
+              existing.description = d;
+              saveState();
+              closeSheet();
+              render();
+              showToast('Kantong diperbarui');
+            } else {
+              var created = { id: uid('pk'), title: t, description: d, isCollapsed: false, items: [] };
+              cl.pockets.push(created);
+              saveState();
+              closeSheet();
+              render(created.id);
+            }
+          }
+          form.addEventListener('submit', onSubmit);
+          return function () { form.removeEventListener('submit', onSubmit); };
+        });
+      }
+
+      function openPocketMenu(pocketId) {
+        var cl = getActiveChecklist();
+        if (!cl) return;
+        var idx = cl.pockets.findIndex(function (p) { return p.id === pocketId; });
+        if (idx === -1) return;
+        var pk = cl.pockets[idx];
+        var pc = getPocketCounts(pk);
+
+        var bodyHtml =
+          '<div class="action-list">' +
+            '<button type="button" class="action-item" data-pm="edit">' + ICONS.edit + '<span>Edit nama &amp; deskripsi</span></button>' +
+            '<button type="button" class="action-item" data-pm="up"' + (idx === 0 ? ' disabled' : '') + '>' + ICONS.arrowUp + '<span>Geser ke atas</span></button>' +
+            '<button type="button" class="action-item" data-pm="down"' + (idx === cl.pockets.length - 1 ? ' disabled' : '') + '>' + ICONS.arrowDown + '<span>Geser ke bawah</span></button>' +
+            '<button type="button" class="action-item" data-pm="reset"' + (pc.checked === 0 ? ' disabled' : '') + '>' + ICONS.reset + '<span>Reset centang kantong ini</span></button>' +
+            '<button type="button" class="action-item danger" data-pm="del">' + ICONS.trash + '<span>Hapus kantong</span></button>' +
+          '</div>';
+
+        openSheet(pk.title, bodyHtml, function (root) {
+          function onClick(e) {
+            var btn = e.target.closest('[data-pm]');
+            if (!btn) return;
+            var act = btn.getAttribute('data-pm');
+            if (act === 'edit') {
+              openPocketForm(pk.id);
+            } else if (act === 'up' && idx > 0) {
+              var tmp = cl.pockets[idx - 1];
+              cl.pockets[idx - 1] = cl.pockets[idx];
+              cl.pockets[idx] = tmp;
+              saveState();
+              closeSheet();
+              render();
+            } else if (act === 'down' && idx < cl.pockets.length - 1) {
+              var tmp2 = cl.pockets[idx + 1];
+              cl.pockets[idx + 1] = cl.pockets[idx];
+              cl.pockets[idx] = tmp2;
+              saveState();
+              closeSheet();
+              render();
+            } else if (act === 'reset') {
+              var checkedIds = pk.items.filter(function (i) { return i.checked; }).map(function (i) { return i.id; });
+              pk.items.forEach(function (i) { i.checked = false; });
+              saveState();
+              closeSheet();
+              render();
+              showToast('Centang "' + pk.title + '" direset', function () {
+                var targetCl = state.checklists.find(function (c) { return c.id === cl.id; });
+                var targetPk = getPocket(targetCl, pk.id);
+                if (!targetPk) return;
+                targetPk.items.forEach(function (i) {
+                  if (checkedIds.indexOf(i.id) !== -1) i.checked = true;
+                });
+                saveState();
+                render();
+                showToast('Centang dikembalikan');
+              });
+            } else if (act === 'del') {
+              confirmDeletePocket(cl.id, pk.id);
+            }
+          }
+          root.addEventListener('click', onClick);
+          return function () { root.removeEventListener('click', onClick); };
+        });
+      }
+
+      function confirmDeletePocket(checklistId, pocketId) {
+        var cl = state.checklists.find(function (c) { return c.id === checklistId; });
+        var pk = getPocket(cl, pocketId);
+        if (!cl || !pk) return;
+        var itemNote = pk.items.length ? ' beserta ' + pk.items.length + ' barang di dalamnya' : '';
+        var bodyHtml =
+          '<p class="sheet-text">Hapus kantong <strong>' + esc(pk.title) + '</strong>' + itemNote + '?</p>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-secondary" id="dpCancel">Batal</button>' +
+            '<button type="button" class="btn btn-danger" id="dpDelete">Hapus</button>' +
+          '</div>';
+
+        openSheet('Hapus kantong?', bodyHtml, function (root) {
+          function onClick(e) {
+            if (e.target.closest('#dpCancel')) {
+              closeSheet();
+              return;
+            }
+            if (e.target.closest('#dpDelete')) {
+              var idx = cl.pockets.findIndex(function (p) { return p.id === pocketId; });
+              if (idx === -1) return;
+              var removed = cl.pockets.splice(idx, 1)[0];
+              saveState();
+              closeSheet();
+              render();
+              showToast('Kantong dihapus', function () {
+                var targetCl = state.checklists.find(function (c) { return c.id === checklistId; });
+                if (!targetCl) return;
+                targetCl.pockets.splice(Math.min(idx, targetCl.pockets.length), 0, removed);
+                saveState();
+                render();
+                showToast('Kantong dikembalikan');
+              });
+            }
+          }
+          root.addEventListener('click', onClick);
+          return function () { root.removeEventListener('click', onClick); };
+        });
+      }
+
+      function openEditItem(pocketId, itemId) {
+        var cl = getActiveChecklist();
+        var pk = getPocket(cl, pocketId);
+        if (!cl || !pk) return;
+        var itemIdx = pk.items.findIndex(function (i) { return i.id === itemId; });
+        if (itemIdx === -1) return;
+        var it = pk.items[itemIdx];
+
+        var moveField = '';
+        if (cl.pockets.length > 1) {
+          var options = cl.pockets.map(function (p) {
+            return '<option value="' + esc(p.id) + '"' + (p.id === pocketId ? ' selected' : '') + '>' + esc(p.title) + '</option>';
+          }).join('');
+          moveField =
+            '<div class="field">' +
+              '<label for="itPocketSelect">Lokasi kantong</label>' +
+              '<select id="itPocketSelect" class="select">' + options + '</select>' +
+            '</div>';
+        }
+
+        var bodyHtml =
+          '<form id="itForm" autocomplete="off">' +
+            '<div class="field">' +
+              '<label for="itNameInput">Nama barang</label>' +
+              '<input id="itNameInput" class="input" type="text" value="' + esc(it.name) + '" required enterkeyhint="done">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="itQtyInput">Jumlah</label>' +
+              '<div class="qty-stepper">' +
+                '<button type="button" class="qty-btn" id="qtyMinus" aria-label="Kurangi jumlah">&minus;</button>' +
+                '<input id="itQtyInput" class="qty-value" type="number" min="1" max="999" inputmode="numeric" value="' + it.qty + '">' +
+                '<button type="button" class="qty-btn" id="qtyPlus" aria-label="Tambah jumlah">+</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="itNoteInput">Catatan kecil (opsional)</label>' +
+              '<input id="itNoteInput" class="input" type="text" placeholder="Contoh: 1 utama, 1 cadangan" value="' + esc(it.note) + '">' +
+            '</div>' +
+            moveField +
+            '<div class="btn-row">' +
+              '<button type="button" class="btn btn-secondary" id="itCancelBtn">Batal</button>' +
+              '<button type="submit" class="btn btn-primary">Simpan</button>' +
+            '</div>' +
+            '<button type="button" class="btn-danger-ghost" id="itDeleteBtn">Hapus Barang</button>' +
+          '</form>';
+
+        openSheet('Edit Barang', bodyHtml, function (root) {
+          var form = root.querySelector('#itForm');
+          var nameInput = root.querySelector('#itNameInput');
+          var qtyInput = root.querySelector('#itQtyInput');
+          var noteInput = root.querySelector('#itNoteInput');
+          var pocketSelect = root.querySelector('#itPocketSelect');
+
+          root.querySelector('#qtyMinus').addEventListener('click', function () {
+            qtyInput.value = sanitizeQty(parseInt(qtyInput.value, 10) - 1);
+          });
+          root.querySelector('#qtyPlus').addEventListener('click', function () {
+            qtyInput.value = sanitizeQty(parseInt(qtyInput.value, 10) + 1);
+          });
+          root.querySelector('#itCancelBtn').addEventListener('click', closeSheet);
+          root.querySelector('#itDeleteBtn').addEventListener('click', function () {
+            var removed = pk.items.splice(itemIdx, 1)[0];
+            saveState();
+            closeSheet();
+            render();
+            showToast('"' + removed.name + '" dihapus', function () {
+              var targetCl = state.checklists.find(function (c) { return c.id === cl.id; });
+              var targetPk = getPocket(targetCl, pocketId);
+              if (!targetPk) return;
+              targetPk.items.splice(Math.min(itemIdx, targetPk.items.length), 0, removed);
+              saveState();
+              render();
+              showToast('Barang dikembalikan');
+            });
+          });
+
+          function onSubmit(e) {
+            e.preventDefault();
+            var newName = nameInput.value.trim();
+            if (!newName) {
+              nameInput.focus();
+              return;
+            }
+            it.name = newName;
+            it.qty = sanitizeQty(qtyInput.value);
+            it.note = noteInput.value.trim();
+
+            if (pocketSelect && pocketSelect.value !== pocketId) {
+              var destPk = getPocket(cl, pocketSelect.value);
+              if (destPk) {
+                pk.items.splice(itemIdx, 1);
+                destPk.items.push(it);
+                destPk.isCollapsed = false;
+              }
+            }
+            saveState();
+            closeSheet();
+            render();
+          }
+
+          form.addEventListener('submit', onSubmit);
+          return function () { form.removeEventListener('submit', onSubmit); };
+        });
+      }
+
+      function confirmResetAll() {
+        var cl = getActiveChecklist();
+        if (!cl) return;
+        var counts = getChecklistCounts(cl);
+        if (counts.total === 0) {
+          showToast('Belum ada barang di list ini');
+          return;
+        }
+        if (counts.checked === 0) {
+          showToast('Belum ada barang yang dicentang');
+          return;
+        }
+
+        var bodyHtml =
+          '<p class="sheet-text">Semua <strong>' + counts.checked + ' barang</strong> yang sudah dicentang di <strong>' + esc(cl.title) + '</strong> akan dikosongkan lagi untuk persiapan berikutnya. Daftar barang dan nama kantong tetap tersimpan.</p>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-secondary" id="rsCancel">Batal</button>' +
+            '<button type="button" class="btn btn-primary" id="rsConfirm">Reset Centang</button>' +
+          '</div>';
+
+        openSheet('Reset semua centang?', bodyHtml, function (root) {
+          function onClick(e) {
+            if (e.target.closest('#rsCancel')) {
+              closeSheet();
+              return;
+            }
+            if (e.target.closest('#rsConfirm')) {
+              var checkedIds = [];
+              cl.pockets.forEach(function (pk) {
+                pk.items.forEach(function (it) {
+                  if (it.checked) {
+                    checkedIds.push(it.id);
+                    it.checked = false;
+                  }
+                });
+              });
+              saveState();
+              closeSheet();
+              render();
+              showToast('Semua centang direset', function () {
+                var targetCl = state.checklists.find(function (c) { return c.id === cl.id; });
+                if (!targetCl) return;
+                var idSet = {};
+                checkedIds.forEach(function (id) { idSet[id] = true; });
+                targetCl.pockets.forEach(function (pk) {
+                  pk.items.forEach(function (it) {
+                    if (idSet[it.id]) it.checked = true;
+                  });
+                });
+                saveState();
+                render();
+                showToast('Centang dikembalikan');
+              });
+            }
+          }
+          root.addEventListener('click', onClick);
+          return function () { root.removeEventListener('click', onClick); };
+        });
+      }
+
+      /* --- Export / Import JSON --- */
+
+      function exportBackup() {
+        try {
+          var payload = JSON.stringify({
+            app: 'kantong',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            data: state
+          }, null, 2);
+          var blob = new Blob([payload], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var stamp = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = 'kantong-backup-' + stamp + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          showToast('File backup diekspor');
+        } catch (err) {
+          showToast('Gagal mengekspor backup');
+        }
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || ''));
+            var rawData = parsed && parsed.data ? parsed.data : parsed;
+            if (!rawData || !Array.isArray(rawData.checklists)) {
+              showToast('Format file backup tidak sesuai');
+              return;
+            }
+            var imported = rawData.checklists.map(sanitizeChecklist).filter(Boolean);
+            if (imported.length === 0) {
+              showToast('Tidak ada daftar di file tersebut');
+              return;
+            }
+            // Assign fresh IDs so imports never overwrite existing lists
+            imported.forEach(function (cl) {
+              cl.id = uid('cl');
+              cl.pockets.forEach(function (pk) {
+                pk.id = uid('pk');
+                pk.items.forEach(function (it) {
+                  it.id = uid('it');
+                });
+              });
+              state.checklists.push(cl);
+            });
+            state.activeChecklistId = imported[0].id;
+            saveState();
+            closeSheet();
+            render();
+            showToast(imported.length + ' list berhasil diimpor');
+          } catch (err) {
+            showToast('File JSON tidak valid');
+          }
+        };
+        reader.onerror = function () {
+          showToast('Gagal membaca file backup');
+        };
+        reader.readAsText(file);
+      }
+
+      /* --- Global Event Listeners --- */
+
+      els.switcherBtn.addEventListener('click', openChecklistSwitcher);
+      els.themeBtn.addEventListener('click', toggleTheme);
+      els.resetAllBtn.addEventListener('click', confirmResetAll);
+      els.sheetCloseBtn.addEventListener('click', closeSheet);
+
+      els.backdrop.addEventListener('click', function (e) {
+        if (e.target === els.backdrop) closeSheet();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && els.backdrop.classList.contains('open')) {
+          closeSheet();
+        }
+      });
+
+      els.toastUndoBtn.addEventListener('click', function () {
+        var fn = undoAction;
+        hideToast();
+        if (typeof fn === 'function') fn();
+      });
+
+      els.importInput.addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        handleImportFile(file);
+      });
+
+      // Delegated clicks inside main content
+      els.content.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        var pocketId = btn.getAttribute('data-pocket-id');
+        var itemId = btn.getAttribute('data-item-id');
+        var cl = getActiveChecklist();
+
+        if (action === 'toggle-item') {
+          var pk = getPocket(cl, pocketId);
+          if (!pk) return;
+          var it = pk.items.find(function (i) { return i.id === itemId; });
+          if (!it) return;
+          it.checked = !it.checked;
+          saveState();
+          // Update in place to avoid scroll jump on iOS
+          var row = btn.closest('.item-row');
+          if (row) row.classList.toggle('is-checked', it.checked);
+          btn.setAttribute('aria-pressed', it.checked ? 'true' : 'false');
+          updatePocketProgressUI(pocketId, pk);
+          updateProgressUI(cl);
+          return;
+        }
+
+        if (action === 'edit-item') {
+          openEditItem(pocketId, itemId);
+          return;
+        }
+
+        if (action === 'toggle-pocket') {
+          var pkToggle = getPocket(cl, pocketId);
+          if (!pkToggle) return;
+          pkToggle.isCollapsed = !pkToggle.isCollapsed;
+          saveState();
+          var card = btn.closest('.pocket');
+          if (card) card.classList.toggle('is-collapsed', pkToggle.isCollapsed);
+          btn.setAttribute('aria-expanded', !pkToggle.isCollapsed ? 'true' : 'false');
+          // Update collapse/expand-all button text if present
+          var allBtn = els.content.querySelector('[data-action="toggle-all-pockets"]');
+          if (allBtn && cl) {
+            var anyOpen = cl.pockets.some(function (p) { return !p.isCollapsed; });
+            allBtn.textContent = anyOpen ? 'Lipat semua' : 'Buka semua';
+          }
+          return;
+        }
+
+        if (action === 'pocket-menu') {
+          openPocketMenu(pocketId);
+          return;
+        }
+
+        if (action === 'new-pocket') {
+          openPocketForm(null);
+          return;
+        }
+
+        if (action === 'new-checklist') {
+          openChecklistForm(null);
+          return;
+        }
+
+        if (action === 'edit-current-checklist') {
+          if (cl) openChecklistForm(cl.id);
+          return;
+        }
+
+        if (action === 'toggle-all-pockets') {
+          if (!cl) return;
+          var shouldCollapse = cl.pockets.some(function (p) { return !p.isCollapsed; });
+          cl.pockets.forEach(function (p) { p.isCollapsed = shouldCollapse; });
+          saveState();
+          render();
+        }
+      });
+
+      // Highlight quick-add submit button dynamically
+      els.content.addEventListener('input', function (e) {
+        if (!e.target.matches('[data-role="quick-input"]')) return;
+        var form = e.target.closest('.quick-add');
+        if (!form) return;
+        var submitBtn = form.querySelector('[data-role="quick-submit"]');
+        if (submitBtn) submitBtn.classList.toggle('ready', e.target.value.trim().length > 0);
+      });
+
+      // Quick add submit
+      els.content.addEventListener('submit', function (e) {
+        var form = e.target.closest('.quick-add');
+        if (!form) return;
+        e.preventDefault();
+        var pocketId = form.getAttribute('data-pocket-id');
+        var input = form.querySelector('[data-role="quick-input"]');
+        if (!input) return;
+        var name = input.value.trim();
+        if (!name) {
+          input.focus();
+          return;
+        }
+        var cl = getActiveChecklist();
+        var pk = getPocket(cl, pocketId);
+        if (!cl || !pk) return;
+        pk.items.push({
+          id: uid('it'),
+          name: name,
+          qty: 1,
+          note: '',
+          checked: false
+        });
+        saveState();
+        render(pocketId);
+      });
+
+      // Boot
+      initTheme();
+      state = loadState();
+      if (!storageAvailable) {
+        els.storageWarn.classList.add('show');
+      }
+      render();
+
+      // Register Service Worker for offline airplane-mode usage on HTTPS/localhost
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {
+            // Silently ignore if browser blocks Service Worker registration
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
