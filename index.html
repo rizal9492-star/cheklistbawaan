@@ -63,6 +63,94 @@
       --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.45);
     }
 
+    /* Curated Soft Editorial Color Palette (WCAG AA >= 4.6:1 on both modes) */
+    [data-color="sage"] {
+      --pk: #526854;
+      --pk-soft: #E5ECE4;
+      --pk-tint: #F4F7F3;
+      --pk-border: #C4D2C5;
+      --pk-check-ink: #FAFBF9;
+    }
+    [data-color="terracotta"] {
+      --pk: #97513A;
+      --pk-soft: #F3E5DF;
+      --pk-tint: #FAF4F1;
+      --pk-border: #DFC0B4;
+      --pk-check-ink: #FCFBF8;
+    }
+    [data-color="slate"] {
+      --pk: #466475;
+      --pk-soft: #E2EBF0;
+      --pk-tint: #F2F6F8;
+      --pk-border: #BDD0D9;
+      --pk-check-ink: #F8FAFB;
+    }
+    [data-color="ochre"] {
+      --pk: #7E5F24;
+      --pk-soft: #F1E9D8;
+      --pk-tint: #F9F5EE;
+      --pk-border: #DCCAA6;
+      --pk-check-ink: #FCFBF8;
+    }
+    [data-color="plum"] {
+      --pk: #785366;
+      --pk-soft: #EFE5EA;
+      --pk-tint: #F8F3F5;
+      --pk-border: #D4BFC9;
+      --pk-check-ink: #FCFBF8;
+    }
+    [data-color="clay"] {
+      --pk: #695A4D;
+      --pk-soft: #ECE7E1;
+      --pk-tint: #F7F4F1;
+      --pk-border: #D0C5BA;
+      --pk-check-ink: #FCFBF8;
+    }
+
+    html[data-theme="dark"] [data-color="sage"] {
+      --pk: #8EA790;
+      --pk-soft: rgba(142, 167, 144, 0.18);
+      --pk-tint: rgba(142, 167, 144, 0.065);
+      --pk-border: rgba(142, 167, 144, 0.5);
+      --pk-check-ink: #141714;
+    }
+    html[data-theme="dark"] [data-color="terracotta"] {
+      --pk: #D99278;
+      --pk-soft: rgba(217, 146, 120, 0.18);
+      --pk-tint: rgba(217, 146, 120, 0.065);
+      --pk-border: rgba(217, 146, 120, 0.5);
+      --pk-check-ink: #1D1512;
+    }
+    html[data-theme="dark"] [data-color="slate"] {
+      --pk: #88AFC4;
+      --pk-soft: rgba(136, 175, 196, 0.18);
+      --pk-tint: rgba(136, 175, 196, 0.065);
+      --pk-border: rgba(136, 175, 196, 0.5);
+      --pk-check-ink: #11181C;
+    }
+    html[data-theme="dark"] [data-color="ochre"] {
+      --pk: #D2B06F;
+      --pk-soft: rgba(210, 176, 111, 0.18);
+      --pk-tint: rgba(210, 176, 111, 0.065);
+      --pk-border: rgba(210, 176, 111, 0.5);
+      --pk-check-ink: #1B170F;
+    }
+    html[data-theme="dark"] [data-color="plum"] {
+      --pk: #C398AE;
+      --pk-soft: rgba(195, 152, 174, 0.18);
+      --pk-tint: rgba(195, 152, 174, 0.065);
+      --pk-border: rgba(195, 152, 174, 0.5);
+      --pk-check-ink: #1C1418;
+    }
+    html[data-theme="dark"] [data-color="clay"] {
+      --pk: #B6A495;
+      --pk-soft: rgba(182, 164, 149, 0.18);
+      --pk-tint: rgba(182, 164, 149, 0.065);
+      --pk-border: rgba(182, 164, 149, 0.5);
+      --pk-check-ink: #1A1714;
+    }
+
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -153,6 +241,15 @@
     .list-switcher:hover,
     .list-switcher:active {
       background: var(--surface-subtle);
+    }
+
+    .switcher-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--pk, var(--accent));
+      flex-shrink: 0;
+      transition: background-color 0.2s ease;
     }
 
     .list-switcher-text {
@@ -303,7 +400,7 @@
     }
 
     .hero-counter.all-done {
-      color: var(--accent);
+      color: var(--pk, var(--accent));
       font-weight: 600;
     }
 
@@ -328,7 +425,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: var(--pk, var(--accent));
       border-radius: 999px;
       transition: width 0.28s cubic-bezier(0.25, 0.9, 0.35, 1);
     }
@@ -351,7 +448,7 @@
     }
 
     .hero-note.done {
-      color: var(--accent);
+      color: var(--pk, var(--accent));
       font-weight: 500;
     }
 
@@ -398,39 +495,69 @@
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-card);
       overflow: hidden;
+      position: relative;
       transition: border-color 0.2s ease, background-color 0.22s ease;
     }
 
+    .pocket::before {
+      content: "";
+      display: block;
+      height: 3.5px;
+      width: 100%;
+      background: var(--pk, var(--accent));
+      opacity: 0.9;
+      transition: background-color 0.2s ease;
+    }
+
     .pocket.is-complete {
-      border-color: var(--accent);
+      border-color: var(--pk-border, var(--accent));
     }
 
     .pocket-head {
       display: flex;
       align-items: flex-start;
       gap: 4px;
-      padding: 15px 10px 12px 12px;
+      padding: 13px 10px 12px 12px;
+      background: var(--pk-tint, transparent);
+      transition: background-color 0.2s ease;
     }
 
     .pocket.is-collapsed .pocket-head {
-      padding-bottom: 15px;
+      padding-bottom: 13px;
     }
 
     .pocket-toggle {
       flex: 1;
       min-width: 0;
       display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      gap: 11px;
       text-align: left;
-      padding: 2px 4px;
-      border-radius: 10px;
+      padding: 1px 4px 1px 1px;
+      border-radius: 11px;
+    }
+
+    .pocket-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--pk-soft, var(--accent-soft));
+      color: var(--pk, var(--accent));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pocket-icon-badge svg {
+      width: 20px;
+      height: 20px;
     }
 
     .pocket-chevron {
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
       color: var(--ink-3);
       transition: transform 0.22s ease;
@@ -451,15 +578,15 @@
       font-weight: 600;
       letter-spacing: -0.012em;
       color: var(--ink);
-      line-height: 1.3;
+      line-height: 1.28;
       word-break: break-word;
     }
 
     .pocket-desc {
-      margin: 3px 0 0;
-      font-size: 13px;
+      margin: 2px 0 0;
+      font-size: 12.5px;
       color: var(--ink-3);
-      line-height: 1.4;
+      line-height: 1.38;
       word-break: break-word;
     }
 
@@ -468,12 +595,12 @@
       align-items: center;
       gap: 2px;
       flex-shrink: 0;
-      margin-top: -1px;
+      margin-top: 2px;
     }
 
     .pocket-count {
-      font-size: 12.5px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ink-3);
       padding: 4px 8px;
@@ -482,10 +609,14 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
+    .pocket.has-progress .pocket-count {
+      background: var(--pk-soft, var(--accent-soft));
+      color: var(--pk, var(--accent));
+    }
+
     .pocket.is-complete .pocket-count {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
+      background: var(--pk, var(--accent));
+      color: var(--pk-check-ink, var(--accent-ink));
     }
 
     .pocket-menu-btn {
@@ -573,7 +704,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent-ink);
+      color: var(--pk-check-ink, var(--accent-ink));
       transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
     }
 
@@ -586,8 +717,8 @@
     }
 
     .item-row.is-checked .check-box {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--pk, var(--accent));
+      border-color: var(--pk, var(--accent));
     }
 
     .item-row.is-checked .check-box svg {
@@ -682,7 +813,7 @@
     }
 
     .quick-add:focus-within {
-      border-color: var(--accent);
+      border-color: var(--pk, var(--accent));
       background: var(--surface-2);
     }
 
@@ -721,8 +852,8 @@
     }
 
     .quick-add-btn.ready {
-      background: var(--accent);
-      color: var(--accent-ink);
+      background: var(--pk, var(--accent));
+      color: var(--pk-check-ink, var(--accent-ink));
     }
 
     .quick-add-btn:active {
@@ -1224,6 +1355,213 @@
       color: #3B523D;
     }
 
+
+    /* Empty State Illustration */
+    .empty-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-icon svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    /* Live Pocket Preview in Form Sheet */
+    .pk-preview {
+      border: 1px solid var(--pk-border, var(--line));
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--surface);
+      transition: border-color 0.2s ease;
+    }
+    .pk-preview-bar {
+      height: 3.5px;
+      background: var(--pk, var(--accent));
+      transition: background-color 0.2s ease;
+    }
+    .pk-preview-inner {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      background: var(--pk-tint, transparent);
+      transition: background-color 0.2s ease;
+    }
+    .pk-preview-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pk-preview-desc {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Color Swatch Picker */
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--pk-soft);
+      border: 2px solid transparent;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .color-swatch:active {
+      transform: scale(0.92);
+    }
+    .color-swatch-core {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--pk);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pk-check-ink);
+    }
+    .color-swatch-core svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.15s ease, transform 0.16s ease;
+    }
+    .color-swatch.is-selected {
+      border-color: var(--pk);
+    }
+    .color-swatch.is-selected .color-swatch-core svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Pocket Icon Picker Grid */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 480px) {
+      .icon-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+    .icon-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 4px 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      color: var(--ink-2);
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .icon-choice:active {
+      transform: scale(0.94);
+    }
+    .icon-choice svg {
+      width: 20px;
+      height: 20px;
+    }
+    .icon-choice-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .icon-choice.is-selected {
+      background: var(--pk-soft, var(--accent-soft));
+      border-color: var(--pk, var(--accent));
+      color: var(--pk, var(--accent));
+    }
+    .icon-choice.is-selected .icon-choice-label {
+      color: var(--pk, var(--accent));
+      font-weight: 600;
+    }
+
+    /* Checklist Switcher Badge & Pocket Color Dots */
+    .cl-item.active {
+      background: var(--pk-soft, var(--accent-soft));
+    }
+    .cl-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--pk-soft, var(--accent-soft));
+      color: var(--pk, var(--accent));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cl-badge svg {
+      width: 17px;
+      height: 17px;
+    }
+    .cl-select {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .cl-select-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .cl-item.active .cl-select-title {
+      color: var(--pk, var(--accent));
+    }
+    .cl-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .cl-pocket-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .cl-pocket-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--pk, var(--accent));
+      opacity: 0.9;
+    }
+
     /* Subtle helper for screen readers */
     .sr-only {
       position: absolute;
@@ -1240,7 +1578,8 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <button type="button" class="list-switcher" id="btnSwitchList" aria-label="Ganti daftar bawaan">
+      <button type="button" class="list-switcher" id="btnSwitchList" data-color="sage" aria-label="Ganti daftar bawaan">
+        <span class="switcher-dot" aria-hidden="true"></span>
         <span class="list-switcher-text" id="switcherLabel">Manggung</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 9l6 6 6-6"/>
@@ -1315,9 +1654,112 @@
         trash: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
         download: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
         upload: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+        checkCircle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+        list: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg>',
         moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
         sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
       };
+
+      var POCKET_COLORS = [
+        { id: 'sage', label: 'Sage' },
+        { id: 'terracotta', label: 'Terracotta' },
+        { id: 'slate', label: 'Slate' },
+        { id: 'ochre', label: 'Ochre' },
+        { id: 'plum', label: 'Plum' },
+        { id: 'clay', label: 'Clay' }
+      ];
+
+      var POCKET_ICONS = [
+        { id: 'guitar', label: 'Gitar', svg: '<path d="M16.8 3.6l3.6 3.6"/><path d="M18.6 5.4l-5.7 5.7"/><path d="M14.3 9.7c-1.8-.9-3.9-.4-5.2.9l-.3.3c-.4.4-1 .5-1.5.4-1.3-.3-2.8.1-3.8 1.1-1.6 1.6-1.6 4.4.4 6.4s4.8 2 6.4.4c1-1 1.4-2.5 1.1-3.8-.1-.5 0-1.1.4-1.5l.3-.3c1.3-1.3 1.8-3.4.9-5.2"/><circle cx="8.2" cy="15.8" r="1.3"/>' },
+        { id: 'audio', label: 'Audio', svg: '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="1.8"/><rect x="17" y="13" width="4" height="7" rx="1.8"/>' },
+        { id: 'cable', label: 'Kabel', svg: '<path d="M7 18V8.5a3 3 0 0 1 6 0v7a3 3 0 0 0 6 0V12"/><rect x="17" y="7" width="4" height="5" rx="1"/><path d="M19 4v3"/><path d="M7 18v2.5"/>' },
+        { id: 'mic', label: 'Mic', svg: '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M8.5 21h7"/>' },
+        { id: 'pedal', label: 'Pedal', svg: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="9" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/><circle cx="12" cy="15.5" r="2.2"/><path d="M5 11.5h14"/>' },
+        { id: 'pick', label: 'Pick', svg: '<path d="M12 20.5c-4.4-4-7.5-7.6-7.5-11.5C4.5 5.4 7.8 3.5 12 3.5s7.5 1.9 7.5 5.5c0 3.9-3.1 7.5-7.5 11.5z"/><path d="M9 9.5h6"/>' },
+        { id: 'power', label: 'Daya', svg: '<path d="M13 2.5L5.5 13H12l-1 8.5L18.5 11H12l1-8.5z"/>' },
+        { id: 'bag', label: 'Tas', svg: '<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8 7.5V6a2.5 2.5 0 0 1 2.5-2.5h3A2.5 2.5 0 0 1 16 6v1.5"/><path d="M3 12.5h18"/>' },
+        { id: 'pouch', label: 'Pouch', svg: '<path d="M4.5 7.5h15l1 9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3l1-9.5z"/><path d="M4.5 11.5h15"/><path d="M15.5 11.5v2.2"/>' },
+        { id: 'backpack', label: 'Ransel', svg: '<path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"/><rect x="5" y="6" width="14" height="15" rx="4"/><path d="M9 14.5h6v3.5H9z"/><path d="M5 11h14"/>' },
+        { id: 'shirt', label: 'Baju', svg: '<path d="M8.5 4.5L4 7.5l2 3.5 2-1V20h8V10l2 1 2-3.5-4.5-3a3.6 3.6 0 0 1-7 0z"/>' },
+        { id: 'key', label: 'Kunci', svg: '<circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L20 3"/><path d="M16.5 6.5L19 9"/><path d="M14 9l2.2 2.2"/>' }
+      ];
+
+      function isValidColor(id) {
+        return POCKET_COLORS.some(function (c) { return c.id === id; });
+      }
+
+      function isValidIcon(id) {
+        return POCKET_ICONS.some(function (ic) { return ic.id === id; });
+      }
+
+      function getPocketIconSvg(iconId, size) {
+        var found = POCKET_ICONS[8];
+        for (var i = 0; i < POCKET_ICONS.length; i++) {
+          if (POCKET_ICONS[i].id === iconId) { found = POCKET_ICONS[i]; break; }
+        }
+        var sz = size || 20;
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + found.svg + '</svg>';
+      }
+
+      function guessPocketIcon(title) {
+        var t = String(title || '').toLowerCase();
+        if (/gitar|guitar|bass|ukulele|senar|gigbag/.test(t)) return 'guitar';
+        if (/audio|earphone|iem|monitor|headphone|headset|buds/.test(t)) return 'audio';
+        if (/kabel|jack|xlr|trs|line|aux/.test(t)) return 'cable';
+        if (/mic|mikrofon|mik|vocal|vokal/.test(t)) return 'mic';
+        if (/pedal|efek|stomp|board|multi/.test(t)) return 'pedal';
+        if (/pick|capo|tuner|slide|strap|aksesoris/.test(t)) return 'pick';
+        if (/baterai|batre|battery|power|charger|cas|adaptor|listrik|colokan/.test(t)) return 'power';
+        if (/ransel|backpack|carrier/.test(t)) return 'backpack';
+        if (/baju|kaos|kemeja|jaket|outfit|kostum|handuk|pakaian|sepatu/.test(t)) return 'shirt';
+        if (/kunci|dompet|ktp|uang|dokumen|kartu|tiket|notes/.test(t)) return 'key';
+        if (/pouch|saku|kecil|zip/.test(t)) return 'pouch';
+        if (/tas|bag|koper|case|hardcase/.test(t)) return 'bag';
+        return 'pouch';
+      }
+
+      function pickNextColor(items) {
+        var counts = {};
+        POCKET_COLORS.forEach(function (c) { counts[c.id] = 0; });
+        (items || []).forEach(function (it) {
+          if (it && isValidColor(it.color)) counts[it.color]++;
+        });
+        var best = POCKET_COLORS[0].id;
+        var bestCount = Infinity;
+        for (var i = 0; i < POCKET_COLORS.length; i++) {
+          var cid = POCKET_COLORS[i].id;
+          if (counts[cid] < bestCount) {
+            bestCount = counts[cid];
+            best = cid;
+          }
+        }
+        return best;
+      }
+
+      function renderColorPickerHtml(selectedColor, labelText) {
+        var swatches = POCKET_COLORS.map(function (c) {
+          var sel = c.id === selectedColor;
+          return (
+            '<button type="button" class="color-swatch' + (sel ? ' is-selected' : '') + '" data-color="' + c.id + '" data-pick-color="' + c.id + '" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '" aria-label="Warna ' + c.label + '" title="' + c.label + '">' +
+              '<span class="color-swatch-core">' + ICONS.check + '</span>' +
+            '</button>'
+          );
+        }).join('');
+        return '<div class="field"><label>' + esc(labelText || 'Warna penanda') + '</label><div class="color-row" role="radiogroup">' + swatches + '</div></div>';
+      }
+
+      function renderIconPickerHtml(selectedIcon, selectedColor) {
+        var buttons = POCKET_ICONS.map(function (ic) {
+          var sel = ic.id === selectedIcon;
+          return (
+            '<button type="button" class="icon-choice' + (sel ? ' is-selected' : '') + '" data-pick-icon="' + ic.id + '" role="radio" aria-checked="' + (sel ? 'true' : 'false') + '" aria-label="Ikon ' + ic.label + '">' +
+              getPocketIconSvg(ic.id, 20) +
+              '<span class="icon-choice-label">' + ic.label + '</span>' +
+            '</button>'
+          );
+        }).join('');
+        return '<div class="field"><label>Ikon kantong</label><div class="icon-grid" id="pkIconGrid" data-color="' + esc(selectedColor) + '" role="radiogroup">' + buttons + '</div></div>';
+      }
 
       var els = {
         switcherBtn: document.getElementById('btnSwitchList'),
@@ -1369,11 +1811,14 @@
               id: 'cl_manggung_awal',
               title: 'Manggung',
               description: 'Bawaan utama panggung & soundcheck',
+              color: 'sage',
               pockets: [
                 {
                   id: 'pk_tas_gitar',
                   title: 'Tas Gitar',
                   description: 'Kantong depan gigbag, cek resleting',
+                  icon: 'guitar',
+                  color: 'sage',
                   isCollapsed: false,
                   items: [
                     { id: 'it_gitar', name: 'Gitar', qty: 1, note: 'Cek tuning & senar cadangan', checked: false },
@@ -1383,7 +1828,9 @@
                 {
                   id: 'pk_pouch_audio',
                   title: 'Pouch Audio',
-                  description: 'Tas kecil hitam resleting atas',
+                  description: 'Tas kecil hitam di dalam gigbag',
+                  icon: 'audio',
+                  color: 'terracotta',
                   isCollapsed: false,
                   items: [
                     { id: 'it_monitor', name: 'Monitor', qty: 1, note: '', checked: false },
@@ -1416,29 +1863,41 @@
         };
       }
 
-      function sanitizePocket(pk) {
+      function sanitizePocket(pk, fallbackIndex) {
         if (!pk || typeof pk !== 'object') return null;
         var title = String(pk.title || '').trim();
         if (!title) return null;
         var items = Array.isArray(pk.items) ? pk.items.map(sanitizeItem).filter(Boolean) : [];
+        var color = isValidColor(pk.color) ? pk.color : POCKET_COLORS[(fallbackIndex || 0) % POCKET_COLORS.length].id;
+        var icon = isValidIcon(pk.icon) ? pk.icon : guessPocketIcon(title);
         return {
           id: typeof pk.id === 'string' && pk.id ? pk.id : uid('pk'),
           title: title,
           description: typeof pk.description === 'string' ? pk.description.trim() : '',
+          icon: icon,
+          color: color,
           isCollapsed: Boolean(pk.isCollapsed),
           items: items
         };
       }
 
-      function sanitizeChecklist(cl) {
+      function sanitizeChecklist(cl, fallbackIndex) {
         if (!cl || typeof cl !== 'object') return null;
         var title = String(cl.title || '').trim();
         if (!title) return null;
-        var pockets = Array.isArray(cl.pockets) ? cl.pockets.map(sanitizePocket).filter(Boolean) : [];
+        var pockets = [];
+        if (Array.isArray(cl.pockets)) {
+          for (var i = 0; i < cl.pockets.length; i++) {
+            var sp = sanitizePocket(cl.pockets[i], i);
+            if (sp) pockets.push(sp);
+          }
+        }
+        var color = isValidColor(cl.color) ? cl.color : POCKET_COLORS[(fallbackIndex || 0) % POCKET_COLORS.length].id;
         return {
           id: typeof cl.id === 'string' && cl.id ? cl.id : uid('cl'),
           title: title,
           description: typeof cl.description === 'string' ? cl.description.trim() : '',
+          color: color,
           pockets: pockets
         };
       }
@@ -1449,7 +1908,7 @@
           if (!raw) return createDefaultState();
           var parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.checklists)) return createDefaultState();
-          var checklists = parsed.checklists.map(sanitizeChecklist).filter(Boolean);
+          var checklists = parsed.checklists.map(function (c, i) { return sanitizeChecklist(c, i); }).filter(Boolean);
           var activeId = typeof parsed.activeChecklistId === 'string' ? parsed.activeChecklistId : '';
           if (checklists.length > 0 && !checklists.some(function (c) { return c.id === activeId; })) {
             activeId = checklists[0].id;
@@ -1626,7 +2085,7 @@
             noteEl.textContent = 'Tambahkan barang ke tiap kantong';
             noteEl.className = 'hero-note';
           } else if (allDone) {
-            noteEl.textContent = 'Semua barang sudah siap dibawa';
+            noteEl.innerHTML = ICONS.checkCircle + '<span>Semua barang sudah siap dibawa</span>';
             noteEl.className = 'hero-note done';
           } else {
             var remaining = counts.total - counts.checked;
@@ -1649,6 +2108,7 @@
         if (!card) return;
         var pc = getPocketCounts(pk);
         var isComplete = pc.total > 0 && pc.checked === pc.total;
+        card.classList.toggle('has-progress', pc.checked > 0);
         card.classList.toggle('is-complete', isComplete);
         var countEl = card.querySelector('.pocket-count');
         if (countEl) {
@@ -1681,6 +2141,9 @@
 
       function renderPocketHtml(pk) {
         var pc = getPocketCounts(pk);
+        var pkColor = isValidColor(pk.color) ? pk.color : 'sage';
+        var pkIcon = isValidIcon(pk.icon) ? pk.icon : guessPocketIcon(pk.title);
+        var progressClass = pc.checked > 0 ? ' has-progress' : '';
         var completeClass = (pc.total > 0 && pc.checked === pc.total) ? ' is-complete' : '';
         var collapsedClass = pk.isCollapsed ? ' is-collapsed' : '';
         var descHtml = pk.description ? '<p class="pocket-desc">' + esc(pk.description) + '</p>' : '';
@@ -1689,14 +2152,15 @@
           : '<li class="item-empty">Belum ada barang di kantong ini.</li>';
 
         return (
-          '<section class="pocket' + completeClass + collapsedClass + '" data-pocket-id="' + esc(pk.id) + '">' +
+          '<section class="pocket' + progressClass + completeClass + collapsedClass + '" data-color="' + esc(pkColor) + '" data-pocket-id="' + esc(pk.id) + '">' +
             '<div class="pocket-head">' +
               '<button type="button" class="pocket-toggle" data-action="toggle-pocket" data-pocket-id="' + esc(pk.id) + '" aria-expanded="' + (!pk.isCollapsed ? 'true' : 'false') + '">' +
-                ICONS.chevron +
+                '<span class="pocket-icon-badge" aria-hidden="true">' + getPocketIconSvg(pkIcon, 20) + '</span>' +
                 '<div class="pocket-heading">' +
                   '<h3 class="pocket-title">' + esc(pk.title) + '</h3>' +
                   descHtml +
                 '</div>' +
+                ICONS.chevron +
               '</button>' +
               '<div class="pocket-meta">' +
                 '<span class="pocket-count">' + pc.checked + '/' + pc.total + '</span>' +
@@ -1721,9 +2185,11 @@
 
         if (!cl) {
           els.switcherLabel.textContent = 'Daftar';
+          els.switcherBtn.setAttribute('data-color', 'sage');
           els.resetAllBtn.classList.add('is-empty');
           els.content.innerHTML =
             '<div class="empty-state">' +
+              '<div class="empty-icon" aria-hidden="true">' + getPocketIconSvg('bag', 26) + '</div>' +
               '<h2>Belum ada daftar bawaan</h2>' +
               '<p>Buat satu daftar untuk manggung atau acara, lalu bagi barang ke tiap kantong biar gampang dicek ulang.</p>' +
               '<button type="button" class="btn btn-primary" data-action="new-checklist" style="max-width:240px;margin:0 auto;">Buat List Baru</button>' +
@@ -1731,16 +2197,18 @@
           return;
         }
 
+        var clColor = isValidColor(cl.color) ? cl.color : 'sage';
         els.switcherLabel.textContent = cl.title;
+        els.switcherBtn.setAttribute('data-color', clColor);
         var counts = getChecklistCounts(cl);
         var pct = counts.total > 0 ? Math.round((counts.checked / counts.total) * 100) : 0;
         var allDone = counts.total > 0 && counts.checked === counts.total;
         var anyExpanded = cl.pockets.some(function (p) { return !p.isCollapsed; });
 
         var descHtml = cl.description ? '<p class="hero-desc">' + esc(cl.description) + '</p>' : '';
-        var noteText = counts.total === 0
+        var noteHtml = counts.total === 0
           ? 'Tambahkan barang ke tiap kantong'
-          : (allDone ? 'Semua barang sudah siap dibawa' : (counts.total - counts.checked) + ' barang lagi belum masuk');
+          : (allDone ? ICONS.checkCircle + '<span>Semua barang sudah siap dibawa</span>' : esc((counts.total - counts.checked) + ' barang lagi belum masuk'));
 
         var collapseBtnHtml = cl.pockets.length >= 2
           ? '<button type="button" class="text-link-btn" data-action="toggle-all-pockets">' + (anyExpanded ? 'Lipat semua' : 'Buka semua') + '</button>'
@@ -1749,6 +2217,7 @@
         var pocketsHtml = cl.pockets.length
           ? '<div class="pockets-grid">' + cl.pockets.map(renderPocketHtml).join('') + '</div>'
           : '<div class="empty-state" style="padding:36px 20px;">' +
+              '<div class="empty-icon" aria-hidden="true">' + getPocketIconSvg('pouch', 26) + '</div>' +
               '<h2>Kantong masih kosong</h2>' +
               '<p>Tambahkan kantong pertama, misalnya Tas Gitar, Pouch Audio, atau Kantong Depan.</p>' +
               '<button type="button" class="btn btn-primary" data-action="new-pocket" style="max-width:220px;margin:0 auto;">Tambah Kantong</button>' +
@@ -1763,10 +2232,10 @@
           : '';
 
         els.content.innerHTML =
-          '<section class="hero">' +
+          '<section class="hero" data-color="' + esc(clColor) + '">' +
             '<div class="hero-top">' +
               '<div class="hero-title-wrap"><h1 class="hero-title">' + esc(cl.title) + '</h1>' +
-              '<button type="button" class="hero-edit-btn" data-action="edit-current-checklist" aria-label="Edit nama dan catatan list">' + ICONS.edit + '</button></div>' +
+              '<button type="button" class="hero-edit-btn" data-action="edit-current-checklist" aria-label="Edit nama, catatan, dan warna list">' + ICONS.edit + '</button></div>' +
               '<span class="hero-counter' + (allDone ? ' all-done' : '') + '" id="heroCounter">' + counts.checked + ' / ' + counts.total + ' barang</span>' +
             '</div>' +
             descHtml +
@@ -1774,7 +2243,7 @@
               '<div class="progress-fill" id="progressFill" style="width:' + pct + '%"></div>' +
             '</div>' +
             '<div class="sub-controls">' +
-              '<span class="hero-note' + (allDone ? ' done' : '') + '" id="heroNote">' + esc(noteText) + '</span>' +
+              '<span class="hero-note' + (allDone ? ' done' : '') + '" id="heroNote">' + noteHtml + '</span>' +
               collapseBtnHtml +
             '</div>' +
           '</section>' +
@@ -1799,11 +2268,23 @@
         var listHtml = state.checklists.map(function (cl) {
           var counts = getChecklistCounts(cl);
           var isAct = active && cl.id === active.id;
+          var clCol = isValidColor(cl.color) ? cl.color : 'sage';
+          var pocketDots = cl.pockets.slice(0, 6).map(function (pk) {
+            var pc = isValidColor(pk.color) ? pk.color : 'sage';
+            return '<span class="cl-pocket-dot" data-color="' + esc(pc) + '"></span>';
+          }).join('');
+          var dotsHtml = pocketDots ? '<span class="cl-pocket-dots" aria-hidden="true">' + pocketDots + '</span>' : '';
           return (
-            '<div class="cl-item' + (isAct ? ' active' : '') + '">' +
+            '<div class="cl-item' + (isAct ? ' active' : '') + '" data-color="' + esc(clCol) + '">' +
               '<button type="button" class="cl-select" data-cl-select="' + esc(cl.id) + '">' +
-                '<div class="cl-select-title">' + esc(cl.title) + '</div>' +
-                '<div class="cl-select-meta">' + cl.pockets.length + ' kantong &middot; ' + counts.checked + '/' + counts.total + ' barang</div>' +
+                '<span class="cl-badge" aria-hidden="true">' + ICONS.list + '</span>' +
+                '<span class="cl-select-body">' +
+                  '<div class="cl-select-title">' + esc(cl.title) + '</div>' +
+                  '<div class="cl-meta-row">' +
+                    dotsHtml +
+                    '<span class="cl-select-meta">' + cl.pockets.length + ' kantong &middot; ' + counts.checked + '/' + counts.total + '</span>' +
+                  '</div>' +
+                '</span>' +
               '</button>' +
               '<button type="button" class="cl-more" data-cl-menu="' + esc(cl.id) + '" aria-label="Atur ' + esc(cl.title) + '">' +
                 ICONS.dots +
@@ -1864,7 +2345,7 @@
         if (!cl) return;
         var bodyHtml =
           '<div class="action-list">' +
-            '<button type="button" class="action-item" data-m="edit">' + ICONS.edit + '<span>Edit nama &amp; deskripsi</span></button>' +
+            '<button type="button" class="action-item" data-m="edit">' + ICONS.edit + '<span>Edit nama &amp; warna</span></button>' +
             '<button type="button" class="action-item" data-m="dup">' + ICONS.copy + '<span>Duplikasi list ini</span></button>' +
             '<button type="button" class="action-item danger" data-m="del">' + ICONS.trash + '<span>Hapus list</span></button>' +
           '</div>' +
@@ -1948,6 +2429,7 @@
 
       function openChecklistForm(editId) {
         var existing = editId ? state.checklists.find(function (c) { return c.id === editId; }) : null;
+        var selectedColor = existing && isValidColor(existing.color) ? existing.color : pickNextColor(state.checklists);
         var bodyHtml =
           '<form id="clForm" autocomplete="off">' +
             '<div class="field">' +
@@ -1958,6 +2440,7 @@
               '<label for="clDescInput">Catatan singkat (opsional)</label>' +
               '<textarea id="clDescInput" class="textarea" placeholder="Misal: Set akustik untuk sesi sore">' + esc(existing ? existing.description : '') + '</textarea>' +
             '</div>' +
+            renderColorPickerHtml(selectedColor, 'Warna tema list') +
             '<div class="btn-row">' +
               '<button type="button" class="btn btn-secondary" id="clCancelBtn">Batal</button>' +
               '<button type="submit" class="btn btn-primary">' + (existing ? 'Simpan' : 'Buat List') + '</button>' +
@@ -1970,6 +2453,17 @@
           var descInput = root.querySelector('#clDescInput');
           titleInput.focus();
 
+          function onPickClick(e) {
+            var sw = e.target.closest('[data-pick-color]');
+            if (!sw) return;
+            selectedColor = sw.getAttribute('data-pick-color');
+            var allSw = root.querySelectorAll('[data-pick-color]');
+            for (var i = 0; i < allSw.length; i++) {
+              var on = allSw[i].getAttribute('data-pick-color') === selectedColor;
+              allSw[i].classList.toggle('is-selected', on);
+              allSw[i].setAttribute('aria-checked', on ? 'true' : 'false');
+            }
+          }
           function onCancel() {
             if (existing) closeSheet();
             else openChecklistSwitcher();
@@ -1985,12 +2479,13 @@
             if (existing) {
               existing.title = t;
               existing.description = d;
+              existing.color = selectedColor;
               saveState();
               closeSheet();
               render();
               showToast('List diperbarui');
             } else {
-              var created = { id: uid('cl'), title: t, description: d, pockets: [] };
+              var created = { id: uid('cl'), title: t, description: d, color: selectedColor, pockets: [] };
               state.checklists.push(created);
               state.activeChecklistId = created.id;
               saveState();
@@ -1999,9 +2494,11 @@
               showToast('List "' + t + '" dibuat');
             }
           }
+          root.addEventListener('click', onPickClick);
           root.querySelector('#clCancelBtn').addEventListener('click', onCancel);
           form.addEventListener('submit', onSubmit);
           return function () {
+            root.removeEventListener('click', onPickClick);
             form.removeEventListener('submit', onSubmit);
           };
         });
@@ -2011,17 +2508,35 @@
         var cl = getActiveChecklist();
         if (!cl) return;
         var existing = pocketId ? getPocket(cl, pocketId) : null;
+        var selectedColor = existing && isValidColor(existing.color) ? existing.color : pickNextColor(cl.pockets);
+        var selectedIcon = existing && isValidIcon(existing.icon) ? existing.icon : (existing ? guessPocketIcon(existing.title) : 'pouch');
+        var iconManuallyPicked = Boolean(existing);
+
+        var previewTitle = existing ? existing.title : 'Nama kantong';
+        var previewDesc = existing && existing.description ? existing.description : 'Contoh: Di dalam gigbag, saku depan';
 
         var bodyHtml =
           '<form id="pkForm" autocomplete="off">' +
+            '<div class="pk-preview" id="pkPreview" data-color="' + esc(selectedColor) + '" aria-hidden="true">' +
+              '<div class="pk-preview-bar"></div>' +
+              '<div class="pk-preview-inner">' +
+                '<span class="pocket-icon-badge" id="pkPreviewIcon">' + getPocketIconSvg(selectedIcon, 20) + '</span>' +
+                '<div style="flex:1;min-width:0;">' +
+                  '<div class="pk-preview-title" id="pkPreviewTitle">' + esc(previewTitle) + '</div>' +
+                  '<div class="pk-preview-desc" id="pkPreviewDesc">' + esc(previewDesc) + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
             '<div class="field">' +
               '<label for="pkTitleInput">Nama kantong / kompartemen</label>' +
-              '<input id="pkTitleInput" class="input" type="text" placeholder="Contoh: Kantong Depan Gigbag, Pouch Audio" value="' + esc(existing ? existing.title : '') + '" required enterkeyhint="next">' +
+              '<input id="pkTitleInput" class="input" type="text" placeholder="Contoh: Kantong Depan Gigbag, Pouch Kabel" value="' + esc(existing ? existing.title : '') + '" required enterkeyhint="next">' +
             '</div>' +
             '<div class="field">' +
-              '<label for="pkDescInput">Deskripsi kantong (opsional)</label>' +
-              '<textarea id="pkDescInput" class="textarea" placeholder="Contoh: Saku luar resleting kecil buat barang penting">' + esc(existing ? existing.description : '') + '</textarea>' +
+              '<label for="pkDescInput">Deskripsi / lokasi (opsional)</label>' +
+              '<textarea id="pkDescInput" class="textarea" style="min-height:60px;" placeholder="Contoh: Di dalam gigbag &middot; saku luar resleting atas">' + esc(existing ? existing.description : '') + '</textarea>' +
             '</div>' +
+            renderColorPickerHtml(selectedColor, 'Warna kantong') +
+            renderIconPickerHtml(selectedIcon, selectedColor) +
             '<div class="btn-row">' +
               '<button type="button" class="btn btn-secondary" id="pkCancelBtn">Batal</button>' +
               '<button type="submit" class="btn btn-primary">' + (existing ? 'Simpan' : 'Tambah Kantong') + '</button>' +
@@ -2032,9 +2547,63 @@
           var form = root.querySelector('#pkForm');
           var titleInput = root.querySelector('#pkTitleInput');
           var descInput = root.querySelector('#pkDescInput');
+          var previewEl = root.querySelector('#pkPreview');
+          var previewIconEl = root.querySelector('#pkPreviewIcon');
+          var previewTitleEl = root.querySelector('#pkPreviewTitle');
+          var previewDescEl = root.querySelector('#pkPreviewDesc');
+          var iconGridEl = root.querySelector('#pkIconGrid');
           titleInput.focus();
 
-          root.querySelector('#pkCancelBtn').addEventListener('click', closeSheet);
+          function syncPreview() {
+            previewEl.setAttribute('data-color', selectedColor);
+            iconGridEl.setAttribute('data-color', selectedColor);
+            previewIconEl.innerHTML = getPocketIconSvg(selectedIcon, 20);
+            previewTitleEl.textContent = titleInput.value.trim() || 'Nama kantong';
+            previewDescEl.textContent = descInput.value.trim() || 'Contoh: Di dalam gigbag, saku depan';
+          }
+
+          function highlightIconSelection() {
+            var allIc = root.querySelectorAll('[data-pick-icon]');
+            for (var i = 0; i < allIc.length; i++) {
+              var on = allIc[i].getAttribute('data-pick-icon') === selectedIcon;
+              allIc[i].classList.toggle('is-selected', on);
+              allIc[i].setAttribute('aria-checked', on ? 'true' : 'false');
+            }
+          }
+
+          function onPickClick(e) {
+            var sw = e.target.closest('[data-pick-color]');
+            if (sw) {
+              selectedColor = sw.getAttribute('data-pick-color');
+              var allSw = root.querySelectorAll('[data-pick-color]');
+              for (var i = 0; i < allSw.length; i++) {
+                var on = allSw[i].getAttribute('data-pick-color') === selectedColor;
+                allSw[i].classList.toggle('is-selected', on);
+                allSw[i].setAttribute('aria-checked', on ? 'true' : 'false');
+              }
+              syncPreview();
+              return;
+            }
+            var ic = e.target.closest('[data-pick-icon]');
+            if (ic) {
+              selectedIcon = ic.getAttribute('data-pick-icon');
+              iconManuallyPicked = true;
+              highlightIconSelection();
+              syncPreview();
+            }
+          }
+
+          function onInputChange() {
+            if (!iconManuallyPicked && titleInput.value.trim().length > 1) {
+              var suggested = guessPocketIcon(titleInput.value);
+              if (suggested !== selectedIcon) {
+                selectedIcon = suggested;
+                highlightIconSelection();
+              }
+            }
+            syncPreview();
+          }
+
           function onSubmit(e) {
             e.preventDefault();
             var t = titleInput.value.trim();
@@ -2046,20 +2615,41 @@
             if (existing) {
               existing.title = t;
               existing.description = d;
+              existing.color = selectedColor;
+              existing.icon = selectedIcon;
               saveState();
               closeSheet();
               render();
               showToast('Kantong diperbarui');
             } else {
-              var created = { id: uid('pk'), title: t, description: d, isCollapsed: false, items: [] };
+              var created = {
+                id: uid('pk'),
+                title: t,
+                description: d,
+                icon: selectedIcon,
+                color: selectedColor,
+                isCollapsed: false,
+                items: []
+              };
               cl.pockets.push(created);
               saveState();
               closeSheet();
               render(created.id);
             }
           }
+
+          root.addEventListener('click', onPickClick);
+          titleInput.addEventListener('input', onInputChange);
+          descInput.addEventListener('input', syncPreview);
+          root.querySelector('#pkCancelBtn').addEventListener('click', closeSheet);
           form.addEventListener('submit', onSubmit);
-          return function () { form.removeEventListener('submit', onSubmit); };
+
+          return function () {
+            root.removeEventListener('click', onPickClick);
+            titleInput.removeEventListener('input', onInputChange);
+            descInput.removeEventListener('input', syncPreview);
+            form.removeEventListener('submit', onSubmit);
+          };
         });
       }
 
@@ -2073,7 +2663,7 @@
 
         var bodyHtml =
           '<div class="action-list">' +
-            '<button type="button" class="action-item" data-pm="edit">' + ICONS.edit + '<span>Edit nama &amp; deskripsi</span></button>' +
+            '<button type="button" class="action-item" data-pm="edit">' + ICONS.edit + '<span>Edit nama, ikon &amp; warna</span></button>' +
             '<button type="button" class="action-item" data-pm="up"' + (idx === 0 ? ' disabled' : '') + '>' + ICONS.arrowUp + '<span>Geser ke atas</span></button>' +
             '<button type="button" class="action-item" data-pm="down"' + (idx === cl.pockets.length - 1 ? ' disabled' : '') + '>' + ICONS.arrowDown + '<span>Geser ke bawah</span></button>' +
             '<button type="button" class="action-item" data-pm="reset"' + (pc.checked === 0 ? ' disabled' : '') + '>' + ICONS.reset + '<span>Reset centang kantong ini</span></button>' +
@@ -2369,7 +2959,7 @@
               showToast('Format file backup tidak sesuai');
               return;
             }
-            var imported = rawData.checklists.map(sanitizeChecklist).filter(Boolean);
+            var imported = rawData.checklists.map(function (c, i) { return sanitizeChecklist(c, state.checklists.length + i); }).filter(Boolean);
             if (imported.length === 0) {
               showToast('Tidak ada daftar di file tersebut');
               return;

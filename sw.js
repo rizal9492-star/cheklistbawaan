@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CACHE_NAME = 'kantong-pwa-v1';
+  var CACHE_NAME = 'kantong-pwa-v2';
   var PRECACHE_URLS = [
     './',
     './index.html',
