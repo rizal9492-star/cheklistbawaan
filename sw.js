@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CACHE_NAME = 'kantong-pwa-v2';
+  var CACHE_NAME = 'kantong-pwa-v4';
   var PRECACHE_URLS = [
     './',
     './index.html',
@@ -54,7 +54,13 @@
 
   function handleNavigation(request) {
     return caches.open(CACHE_NAME).then(function (cache) {
-      var networkPromise = fetch(request).then(function (response) {
+      var freshReq = new Request(request.url, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-cache'
+      });
+
+      var networkPromise = fetch(freshReq).then(function (response) {
         if (response && response.ok && response.type === 'basic' && !response.redirected) {
           cache.put('./index.html', response.clone());
           cache.put('./', response.clone());
@@ -102,6 +108,54 @@
     });
   }
 
+  self.addEventListener('message', function (event) {
+    var data = event.data || {};
+    var replyPort = event.ports && event.ports[0];
+
+    if (data.type === 'SKIP_WAITING') {
+      self.skipWaiting();
+      return;
+    }
+
+    if (data.type === 'REFRESH_CACHE') {
+      event.waitUntil(
+        caches.open(CACHE_NAME).then(function (cache) {
+          return fetch(new Request('./index.html', { cache: 'no-store', credentials: 'same-origin' }))
+            .then(function (res) {
+              if (!res || !res.ok || res.type !== 'basic') {
+                throw new Error('index-fetch-failed');
+              }
+              return res.text().then(function (txt) {
+                if (txt.toLowerCase().indexOf('<!doctype html>') === -1) {
+                  throw new Error('invalid-html');
+                }
+                var htmlHeaders = { 'Content-Type': 'text/html; charset=utf-8' };
+                return Promise.all([
+                  cache.put('./index.html', new Response(txt, { status: 200, headers: htmlHeaders })),
+                  cache.put('./', new Response(txt, { status: 200, headers: htmlHeaders }))
+                ]);
+              });
+            })
+            .then(function () {
+              return Promise.all(
+                PRECACHE_URLS.filter(function (u) { return u !== './' && u !== './index.html'; }).map(function (url) {
+                  return cache.add(new Request(url, { cache: 'reload' })).catch(function () {
+                    // Optional icon refresh error must not block updating index.html
+                  });
+                })
+              );
+            })
+            .then(function () {
+              if (replyPort) replyPort.postMessage({ ok: true });
+            })
+            .catch(function () {
+              if (replyPort) replyPort.postMessage({ ok: false });
+            });
+        })
+      );
+    }
+  });
+
   self.addEventListener('fetch', function (event) {
     var request = event.request;
     if (request.method !== 'GET') return;
@@ -115,6 +169,7 @@
 
     if (url.origin !== self.location.origin) return;
     if (url.pathname.slice(-6) === '/sw.js') return;
+    if (url.search && url.search.indexOf('_kupd=') !== -1) return;
 
     if (isHtmlNavigation(request)) {
       event.respondWith(handleNavigation(request));
